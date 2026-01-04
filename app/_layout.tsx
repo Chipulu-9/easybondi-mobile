@@ -1,7 +1,10 @@
-import { Stack } from 'expo-router';
+import { Slot } from 'expo-router';
+import { ThemeProvider } from '../components/theme-provider';
 
 export default function RootLayout() {
-  return (
-    <Stack screenOptions={{ headerShown: false }} />
-  );
+    return (
+        <ThemeProvider>
+            <Slot />
+        </ThemeProvider>
+    );
 }

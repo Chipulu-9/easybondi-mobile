@@ -1,9 +1,9 @@
 import { View, Text } from 'react-native';
 
-export default function Profile() {
+export default function Views() {
   return (
     <View>
-      <Text>Welcome to EasyBondi</Text>
+      <Text>EasyBondi Views</Text>
     </View>
   );
 }
