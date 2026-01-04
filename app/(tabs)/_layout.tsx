@@ -3,6 +3,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../components/theme-provider';
 import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import React, { useState } from 'react';
+import { Redirect } from 'expo-router';
 
 function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const { colors } = useTheme();
@@ -108,6 +110,14 @@ const styles = StyleSheet.create({
 });
 
 export default function TabsLayout() {
+
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  if (!isLoggedIn) {
+    // Redirect to login if not logged in
+    return <Redirect href="/(auth)/login" />;
+  }
+   
   return (
     <Tabs tabBar={props => <CustomTabBar {...props} /> } 
     screenOptions={{ headerShown: false }}

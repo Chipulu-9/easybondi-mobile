@@ -1,4 +1,5 @@
-import { View, Text, Button, Image, StyleSheet, FlatList, TouchableOpacity, Animated, TextInput, KeyboardAvoidingView, Platform, Keyboard, TouchableWithoutFeedback, Modal, SafeAreaView } from 'react-native';
+import { View, Text, Button, Image, StyleSheet, FlatList, TouchableOpacity, Animated, TextInput, KeyboardAvoidingView, Platform, Keyboard, TouchableWithoutFeedback, Modal } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -107,7 +108,7 @@ export default function HomeScreen1() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={["top", "left", "right"]}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
