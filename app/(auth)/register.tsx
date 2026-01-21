@@ -1,11 +1,24 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard, Image } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+  TouchableWithoutFeedback,
+  Keyboard,
+  Image,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useAuth } from '../../context/AuthContext';
 
 export default function RegisterScreen() {
   const router = useRouter();
+  const { register } = useAuth();
+
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -16,119 +29,142 @@ export default function RegisterScreen() {
   const [loading, setLoading] = useState(false);
 
   const handleRegister = async () => {
-    if (!firstName || !lastName || !email || !password || !confirmPassword || !role) {
+    if (!firstName || !lastName || !email || !password || !confirmPassword) {
       setError('Please fill all fields.');
       return;
     }
+
     if (password !== confirmPassword) {
       setError('Passwords do not match.');
       return;
     }
+
     setError('');
     setLoading(true);
+
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          first_name: firstName,
-          last_name: lastName,
-          email,
-          password,
-          password_confirmation: confirmPassword,
-          role,
-        }),
+      await register({
+        first_name: firstName,
+        last_name: lastName,
+        email,
+        password,
+        password_confirmation: confirmPassword,
+        role,
       });
-      const data = await response.json();
-      if (response.ok) {
-        await AsyncStorage.setItem('token', data.token);
-        router.replace('/(tabs)/(home)');
-      } else {
-        setError(data.message || 'Registration failed');
-      }
-    } catch (err) {
-      setError('Network error');
+
+      router.replace('/(tabs)/(home)');
+    } catch (err: any) {
+      setError(
+        err?.response?.data?.message ||
+        err?.message ||
+        'Registration failed'
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={["top", "left", "right"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={['top', 'left', 'right']}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 32}
       >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
           <View style={styles.container}>
-            <Image source={require('../../assets/images/icon.png')} style={styles.logo} />
+            <Image
+              source={require('../../assets/images/icon.png')}
+              style={styles.logo}
+            />
+
             <Text style={styles.title}>Create Account</Text>
             <Text style={styles.subtitle}>Sign up to get started</Text>
-           <View style={styles.radioGroup}>
-              {/* <Text style={styles.radioLabel}>Role:</Text> */}
+
+            {/* Role selector */}
+            <View style={styles.radioGroup}>
               <View style={styles.radioRow}>
                 {['tenant', 'agent', 'landlord'].map(option => (
                   <TouchableOpacity
                     key={option}
-                    style={[styles.radioOption, role === option && styles.radioOptionSelected]}
+                    style={[
+                      styles.radioOption,
+                      role === option && styles.radioOptionSelected,
+                    ]}
                     onPress={() => setRole(option)}
                   >
-                    {/* <View style={[styles.radioCircle, role === option && styles.radioCircleSelected]} /> */}
-                    <Text style={[styles.radioText, role === option && { color: '#fff' }]}>{option.charAt(0).toUpperCase() + option.slice(1)}</Text>
+                    <Text
+                      style={[
+                        styles.radioText,
+                        role === option && { color: '#fff' },
+                      ]}
+                    >
+                      {option.charAt(0).toUpperCase() + option.slice(1)}
+                    </Text>
                   </TouchableOpacity>
                 ))}
               </View>
             </View>
-           
+
             <TextInput
               style={styles.input}
               placeholder="First Name"
-              placeholderTextColor="#888"
               autoCapitalize="words"
               value={firstName}
               onChangeText={setFirstName}
             />
+
             <TextInput
               style={styles.input}
               placeholder="Last Name"
-              placeholderTextColor="#888"
               autoCapitalize="words"
               value={lastName}
               onChangeText={setLastName}
             />
+
             <TextInput
               style={styles.input}
               placeholder="Email"
-              placeholderTextColor="#888"
               autoCapitalize="none"
               keyboardType="email-address"
               value={email}
               onChangeText={setEmail}
             />
+
             <TextInput
               style={styles.input}
               placeholder="Password"
-              placeholderTextColor="#888"
               secureTextEntry
               value={password}
               onChangeText={setPassword}
             />
+
             <TextInput
               style={styles.input}
               placeholder="Confirm Password"
-              placeholderTextColor="#888"
               secureTextEntry
               value={confirmPassword}
               onChangeText={setConfirmPassword}
             />
-            
+
             {error ? <Text style={styles.error}>{error}</Text> : null}
-            <TouchableOpacity style={styles.button} onPress={handleRegister} disabled={loading}>
-              <Text style={styles.buttonText}>{loading ? 'Registering...' : 'Register'}</Text>
+
+            <TouchableOpacity
+              style={styles.button}
+              onPress={handleRegister}
+              disabled={loading}
+            >
+              <Text style={styles.buttonText}>
+                {loading ? 'Registering...' : 'Register'}
+              </Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push('/login')} style={{ marginTop: 18 }}>
-              <Text style={{ color: '#0a7ea4', fontWeight: 'bold' }}>Already have an account? Login</Text>
+
+            <TouchableOpacity
+              onPress={() => router.push('/login')}
+              style={{ marginTop: 18 }}
+            >
+              <Text style={{ color: '#0a7ea4', fontWeight: 'bold' }}>
+                Already have an account? Login
+              </Text>
             </TouchableOpacity>
           </View>
         </TouchableWithoutFeedback>

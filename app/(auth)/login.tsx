@@ -1,11 +1,24 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard, Image } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+  TouchableWithoutFeedback,
+  Keyboard,
+  Image,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useAuth } from '../../context/AuthContext';
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { login } = useAuth();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -16,41 +29,40 @@ export default function LoginScreen() {
       setError('Please enter both email and password.');
       return;
     }
+
     setError('');
     setLoading(true);
+
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await response.json();
-      if (response.ok) {
-        await AsyncStorage.setItem('token', data.token);
-        // Optionally, set a global login state here
-        router.replace('/(tabs)/(home)');
-      } else {
-        setError(data.message || 'Login failed');
-      }
-    } catch (err) {
-      setError('Network error');
+      await login(email, password);
+      router.replace('/(tabs)/(home)');
+    } catch (err: any) {
+      setError(
+        err?.response?.data?.message ||
+        err?.message ||
+        'Login failed'
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={["top", "left", "right"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={['top', 'left', 'right']}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 32}
       >
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
           <View style={styles.container}>
-            <Image source={require('../../assets/images/icon.png')} style={styles.logo} />
+            <Image
+              source={require('../../assets/images/icon.png')}
+              style={styles.logo}
+            />
+
             <Text style={styles.title}>Welcome Back</Text>
             <Text style={styles.subtitle}>Sign in to your account</Text>
+
             <TextInput
               style={styles.input}
               placeholder="Email"
@@ -60,6 +72,7 @@ export default function LoginScreen() {
               value={email}
               onChangeText={setEmail}
             />
+
             <TextInput
               style={styles.input}
               placeholder="Password"
@@ -68,12 +81,26 @@ export default function LoginScreen() {
               value={password}
               onChangeText={setPassword}
             />
+
             {error ? <Text style={styles.error}>{error}</Text> : null}
-            <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
-              <Text style={styles.buttonText}>{loading ? 'Logging in...' : 'Login'}</Text>
+
+            <TouchableOpacity
+              style={styles.button}
+              onPress={handleLogin}
+              disabled={loading}
+            >
+              <Text style={styles.buttonText}>
+                {loading ? 'Logging in...' : 'Login'}
+              </Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push('/register')} style={{ marginTop: 18 }}>
-              <Text style={{ color: '#0a7ea4', fontWeight: 'bold' }}>Don't have an account? Register</Text>
+
+            <TouchableOpacity
+              onPress={() => router.push('/register')}
+              style={{ marginTop: 18 }}
+            >
+              <Text style={{ color: '#0a7ea4', fontWeight: 'bold' }}>
+                Don't have an account? Register
+              </Text>
             </TouchableOpacity>
           </View>
         </TouchableWithoutFeedback>
@@ -81,6 +108,7 @@ export default function LoginScreen() {
     </SafeAreaView>
   );
 }
+
 
 const styles = StyleSheet.create({
   container: {

@@ -5,6 +5,7 @@ import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import React, { useState } from 'react';
 import { Redirect } from 'expo-router';
+import { useAuth } from '../../context/AuthContext';
 
 function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const { colors } = useTheme();
@@ -66,6 +67,27 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   );
 }
 
+export default function TabsLayout() {
+  const { token } = useAuth(); // <-- get auth token
+
+  if (!token) {
+    return <Redirect href="/(auth)/login" />; // send to login if not logged in
+  }
+
+  return (
+    <Tabs
+      tabBar={props => <CustomTabBar {...props} />}
+      screenOptions={{ headerShown: false }}
+    >
+      <Tabs.Screen name="views" options={{ title: 'Views' }} />
+      <Tabs.Screen name="(home)" options={{ title: 'Home' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+    </Tabs>
+  );
+}
+
+
+
 const styles = StyleSheet.create({
   tabBar: {
     flexDirection: 'row',
@@ -108,23 +130,3 @@ const styles = StyleSheet.create({
     elevation: 0,
   },
 });
-
-export default function TabsLayout() {
-
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-
-  if (!isLoggedIn) {
-    // Redirect to login if not logged in
-    return <Redirect href="/(auth)/login" />;
-  }
-   
-  return (
-    <Tabs tabBar={props => <CustomTabBar {...props} /> } 
-    screenOptions={{ headerShown: false }}
-    >
-      <Tabs.Screen name="views" options={{ title: 'Views' }} />
-      <Tabs.Screen name="(home)" options={{ title: 'Home' }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
-    </Tabs>
-  );
-}
